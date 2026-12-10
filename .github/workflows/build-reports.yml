@@ -33,12 +33,28 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y pandoc libreoffice-writer poppler-utils fonts-noto-core fonts-noto-extra
           python -m pip install --upgrade pip
-          python -m pip install python-docx docxcompose pypdf
+          python -m pip install python-docx docxcompose pypdf python-pptx
       - name: Build and verify
         run: python tools/build_reports.py
-      - name: Commit verified Word and PDF reports
+      - name: Build bilingual seminar decks
+        run: python code/build_deck.py
+      - name: Verify both decks contain exactly 40 slides
+        run: |
+          python - <<'PY'
+          from pptx import Presentation
+          from pathlib import Path
+          for name in ("SEMINAR_FA.pptx", "SEMINAR_EN.pptx"):
+              path = Path("docs") / name
+              if not path.is_file() or path.stat().st_size < 10000:
+                  raise SystemExit(f"Missing or suspiciously small deck: {path}")
+              count = len(Presentation(path).slides)
+              print(f"VERIFIED {name}: {count} slides")
+              if count != 40:
+                  raise SystemExit(f"{name}: expected exactly 40 slides, got {count}")
+          PY
+      - name: Commit verified Word, PDF reports and 40-slide decks
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/*.docx docs/*.pdf docs/.base/*.docx
+          git add docs/*.docx docs/*.pdf docs/*.pptx docs/.base/*.docx
           git diff --cached --quiet || (git commit -m "docs: rebuild bilingual reports" && git push)
