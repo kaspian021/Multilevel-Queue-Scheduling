@@ -1,4 +1,4 @@
-"""Build the 38-section Exercise 8 Markdown report as a formatted Persian DOCX."""
+"""Build the 40-section Exercise 8 Markdown report as a formatted Persian DOCX."""
 from __future__ import annotations
 import re
 from pathlib import Path
@@ -154,7 +154,7 @@ def main():
     text = SOURCE.read_text(encoding="utf-8")
     lines = text.splitlines()
     starts = [i for i, line in enumerate(lines) if re.match(r"^## صفحه \d+:", line)]
-    if len(starts) != 38:
+    if len(starts) != 40:
         raise SystemExit(f"Expected 38 page sections, found {len(starts)}")
     sections=[]
     for j, start in enumerate(starts):
