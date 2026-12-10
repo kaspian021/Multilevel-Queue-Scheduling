@@ -7,7 +7,7 @@ on:
       - 'code/build_report.py'
       - '.github/workflows/build-exercise8-report.yml'
 permissions:
-  contents: read
+  contents: write
   actions: write
 jobs:
   build:
@@ -43,6 +43,13 @@ jobs:
               assert p.exists() and p.stat().st_size > 10000, f'Missing/empty: {name}'
           print('40 source sections verified; DOCX and PDF generated.')
           PY
+      - name: Commit generated report files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/REPORT_FA.docx docs/REPORT_FA.pdf
+          git diff --cached --quiet || git commit -m "Build Exercise 8 40-page Persian report"
+          git push
       - uses: actions/upload-artifact@v4
         with:
           name: exercise-8-40-page-persian-report
