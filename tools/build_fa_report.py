@@ -29,7 +29,7 @@ INLINE = re.compile(r"(\*\*.+?\*\*|`.+?`|\*[^*\s][^*]*?\*|\[[^\]]+\]\([^)]+\))")
 IMG = re.compile(r"^!\[([^\]]*)\]\(([^)]+)\)\s*$")
 COMMENT = re.compile(r"^\s*<!--.*?-->\s*$")
 TOC_ITEM = re.compile(r"^(.*?)\s*\(p\.\s*\d+\)\s*$")
-BODY_PT = 12
+BODY_PT = 14.5
 TEXT_W = 6.75  # inches of usable width
 
 
@@ -127,7 +127,7 @@ def setup_document():
     rf = st.element.get_or_add_rPr().find(qn("w:rFonts"))
     rf.set(qn("w:cs"), FA_FONT); rf.set(qn("w:eastAsia"), FA_FONT)
     st.paragraph_format.space_after = Pt(5); st.paragraph_format.space_before = Pt(0)
-    st.paragraph_format.line_spacing = 1.18
+    st.paragraph_format.line_spacing = 1.25
     # complex-script size
     szcs = OxmlElement("w:szCs"); szcs.set(qn("w:val"), str(int(BODY_PT*2))); st.element.get_or_add_rPr().append(szcs)
     for name, size, before, after, color in (("Heading 1", 15, 14, 5, "1F3864"), ("Heading 2", 12.5, 9, 3, "2F5496")):
