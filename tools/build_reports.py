@@ -115,9 +115,18 @@ def build(stem,lang):
   # no forced page break per section, LTR code blocks, RTL tables).
   name=f"{stem}_{lang}";md=ROOT/f"{name}.md"
   if not md.is_file():raise FileNotFoundError(md)
-  pages=build_fa_markdown(md,DOCS/name,ROOT)
+  appendix=DOCS/"APPENDIX_FA.md"
+  source_text=md.read_text(encoding="utf-8")
+  if appendix.is_file():
+   source_text += "\\n\\n" + appendix.read_text(encoding="utf-8")
+  with tempfile.NamedTemporaryFile("w",encoding="utf-8",suffix=".md",dir=ROOT,delete=False) as temp_md:
+   temp_md.write(source_text); temp_path=Path(temp_md.name)
+  try:
+   pages=build_fa_markdown(temp_path,DOCS/name,ROOT)
+  finally:
+   temp_path.unlink(missing_ok=True)
   print(f"VERIFIED {name}: {pages} pages",flush=True)
-  if not 20<=pages<=40:raise RuntimeError(f"{name}: {pages} pages, expected 20-40")
+  if pages<40:raise RuntimeError(f"{name}: {pages} pages, expected at least 40")
   return pages
  return build_en_legacy(stem,lang)
 def main():
