@@ -1042,7 +1042,8 @@ def _supplemental_slides(lang):
             slides.append(dict(kind="table", title=title, headers=split[0], rows=split[1:], notes=notes))
         else:
             slides.append(dict(kind="bullets", title=title, bullets=fa_items if fa else en_items, notes=notes))
-    return slides
+    # Keep fourteen additions: section labels are integrated into nearby slide titles.
+    return [slide for index, slide in enumerate(slides) if index not in (4, 8)]
 
 
 def _insert_supplemental_slides(slides, extras):
