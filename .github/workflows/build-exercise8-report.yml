@@ -1,0 +1,51 @@
+name: Build Exercise 8 Persian report
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'REPORT_FA.md'
+      - 'code/build_report.py'
+      - '.github/workflows/build-exercise8-report.yml'
+permissions:
+  contents: read
+  actions: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install report dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreoffice fonts-noto-core fonts-noto-extra
+          python -m pip install --upgrade pip
+          pip install python-docx
+      - name: Build DOCX from all 40 numbered sections
+        run: python code/build_report.py
+      - name: Convert DOCX to PDF
+        run: |
+          mkdir -p docs
+          libreoffice --headless --convert-to pdf --outdir docs docs/REPORT_FA.docx
+      - name: Verify source section count and output files
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          source = Path('REPORT_FA.md').read_text(encoding='utf-8')
+          pages = re.findall(r'^## صفحه (\\d+):', source, re.M)
+          assert len(pages) == 40, f'Expected 40 sections, got {len(pages)}'
+          assert [int(x) for x in pages] == list(range(1, 41)), 'Page numbering is not continuous'
+          for name in ('docs/REPORT_FA.docx', 'docs/REPORT_FA.pdf'):
+              p = Path(name)
+              assert p.exists() and p.stat().st_size > 10000, f'Missing/empty: {name}'
+          print('40 source sections verified; DOCX and PDF generated.')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exercise-8-40-page-persian-report
+          path: |
+            docs/REPORT_FA.docx
+            docs/REPORT_FA.pdf
