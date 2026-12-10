@@ -953,12 +953,112 @@ def build(slides, path, font):
     return path
 
 
+def _supplemental_slides(lang):
+    """Fourteen bilingual, substantive slides on assumptions, evidence and design."""
+    fa = lang == "FA"
+    content = [
+      ("section","۷ — مدل زیربنای هر نتیجه","7 — The model beneath every result",[],[],
+       "در این بخش فرض‌های پنهان را آشکار می‌کنیم. نتیجهٔ زمان‌بندی فقط به اندازهٔ مدل بار کاری، مدل زمان و قواعد شکستن تساوی قابل تعمیم است.",
+       "This section makes the hidden assumptions explicit. A scheduling result is only as portable as its workload model, timing model, and tie-breaking rules."),
+      ("bullets","بار کاری بخشی از خود الگوریتم است","The workload is part of the algorithm",
+       ["الگوی ورود: تناوبی، نامنظم یا غیرتناوبی بودن، پرسش را عوض می‌کند.","تقاضای اجرا: WCET را با زمان اجرای مشاهده‌شده یکی نگیرید.","مهلت و دوره دو ورودی جدا هستند؛ برابری آن‌ها فرض است، نه قانون.","نتیجه روی یک ردّ اجرا، تضمین همگانی نیست."],
+       ["Arrival pattern—periodic, sporadic or aperiodic—changes the question.","Do not confuse WCET demand with observed runtime.","Deadline and period are separate inputs; equality is an assumption.","A result on one trace is not a universal guarantee."],
+       "پیش از مقایسهٔ زمان‌بندها، بار کاری را ثابت کنید. در غیر این صورت هم‌زمان سیاست و خود مسئله تغییر می‌کند. زمان اجرای مشاهده‌شده، کران امن بدترین زمان اجرا نیست.",
+       "Freeze the workload before comparing schedulers. Otherwise both the policy and the problem change. Observed execution time is not a safe worst-case bound."),
+      ("table","مشخصات لازم برای بازتولید مجموعهٔ وظایف","A reproducible task-set specification",
+       ["فیلد | معنا | اهمیت","C | تقاضای اجرا | بهره‌وری پردازنده","T | دوره یا کمینهٔ فاصلهٔ ورود | الگوی آزادسازی","D | مهلت نسبی | دیرکرد","phase | فاز نخستین آزادسازی | الگوی تداخل","policy | پیش‌دستی و قاعدهٔ تساوی | ردّ قطعی"],
+       ["Field | Meaning | Why it matters","C | Execution demand | Processor utilisation","T | Period / minimum inter-arrival | Release pattern","D | Relative deadline | Lateness","phase | First release offset | Interference pattern","policy | Preemption and tie-break | Deterministic trace"],
+       "اگر فقط C و T منتشر شوند، مجموعهٔ وظایف بازتولیدپذیر نیست. فاز، مهلت، پیش‌دستی و شکستن تساوی نیز می‌توانند ردّ دقیق اجرا را عوض کنند.",
+       "A task set is not reproducible if only C and T are published. Phase, deadline, preemption and tie-breaking can change the exact trace."),
+      ("bullets","شکستن تساوی جزئیات تزئینی نیست","Tie-breaking is not cosmetic",
+       ["در EDF ممکن است چند مهلت برابر شوند.","در RM ممکن است دوره‌های برابر وجود داشته باشند.","ترتیب پایدار صف تعیین می‌کند کدام کار نوبت بعدی را می‌گیرد.","قاعدهٔ تساوی را اعلام و با ورودی‌های عمداً مساوی آزمایش کنید."],
+       ["Equal deadlines can occur in EDF.","Equal periods can occur in RM.","Stable queue order changes which job receives the next slice.","State the tie-break rule and test deliberately tied inputs."],
+       "قاعدهٔ پایدار و قطعی، مقایسهٔ اجراها و اشکال‌زدایی را آسان می‌کند. این قاعده ممکن است زمان تکمیل کارهای مشخص را تغییر دهد.",
+       "A stable deterministic tie-break makes runs comparable and helps debugging. It can change individual job completion times."),
+      ("section","۸ — تفسیر درست شواهد","8 — Reading the evidence correctly",[],[],
+       "اکنون شواهد موجود را از ادعاهای قوی‌تری که ممکن است خواننده به اشتباه برداشت کند جدا می‌کنیم.",
+       "We now separate the evidence available from stronger claims a reader might mistakenly infer."),
+      ("bullets","میانگین‌ها می‌توانند شکست مهلت را پنهان کنند","Averages can conceal deadline failures",
+       ["میانگین انتظار ممکن است بهتر شود، اما یک کار مهلتش را از دست بدهد.","تعداد و نسبت نقض مهلت را کنار میانگین و تأخیر دنباله‌ای گزارش کنید.","در اولویت‌های نامتقارن، نتیجهٔ هر وظیفه را جدا نشان دهید.","برای همهٔ سیاست‌ها پنجرهٔ مشاهدهٔ یکسان به کار ببرید."],
+       ["Mean waiting can improve while a job still misses its deadline.","Report miss count and ratio beside mean and tail latency.","Show per-task outcomes when priorities are asymmetric.","Use the same observation window for every policy."],
+       "یک میانگین به‌تنهایی معیار عدالت یا اثبات زمان‌بندی‌پذیری نیست. ممکن است سیاستی به اکثریت کمک کند و به یک طبقهٔ کم‌اولویت آسیب بزند.",
+       "A single average is neither a fairness metric nor a schedulability proof. A policy may help the majority while harming a low-priority class."),
+      ("table","حداقل محتوای گزارش اندازه‌گیری","Minimum measurement report",
+       ["معیار | همراه آن گزارش شود | خطای رایج","میانگین | تعداد نمونه و پراکندگی | فرض‌کردن میانگین به‌عنوان کران","صدک ۹۵/۹۹ | پنجره و روش برآورد | پنهان‌کردن نقاط دورافتاده","نقض مهلت | تعداد، نسبت و شناسهٔ وظیفه | پنجره‌های نابرابر","زمان CPU | ساعت و منبع زمان‌سنج | اختلاط زمان CPU و دیواری","سربار | خط مبنا و ابزار اندازه‌گیری | رایگان فرض‌کردن اندازه‌گیری"],
+       ["Measure | Report with it | Common error","Mean | sample count and spread | treating mean as a bound","P95/P99 | window and estimator | hiding outliers","Misses | count, ratio and task identity | unequal windows","CPU time | clock and timer source | mixing CPU and wall time","Overhead | baseline and instrumentation | assuming measurement is free"],
+       "عدد بدون پنجرهٔ اندازه‌گیری و مخرج آن دشوار تفسیر می‌شود. این جدول چک‌لیستی برای گزارش شفاف کارایی است.",
+       "A number without its measurement window and denominator is difficult to interpret. This is a checklist for transparent performance reporting."),
+      ("bullets","آزمون موفق دقیقاً چه چیزی را ثابت می‌کند؟","What does a passing test establish?",
+       ["آزمون واحد، نمونه‌های انتخاب‌شده و خروجی مورد انتظار را بررسی می‌کند.","آزمون فشار، درهم‌تنیدگی‌های زیادی را نمونه‌برداری می‌کند، نه همه را.","مدل‌بررسی محدود، حالت‌ها را فقط تا کران تعیین‌شده می‌پیماید.","اثبات به دستگاه گذار و فرض‌های صریح خودش وابسته است."],
+       ["A unit test checks selected examples and expected outputs.","Stress tests sample many interleavings, not all of them.","Bounded model checking explores states only within its configured bound.","A proof applies to its transition system and stated assumptions."],
+       "آزمون، پیمایش کامل و اثبات را با یک واژه توصیف نکنید. هرکدام پرسش متفاوتی را پاسخ می‌دهند و باید جدا گزارش شوند.",
+       "Do not collapse testing, exhaustive exploration and proof into one word. Each answers a different question and should be reported separately."),
+      ("section","۹ — هم‌روندی: ایمنی، پیشرفت و عدالت","9 — Concurrency: safety, progress and fairness",[],[],
+       "انحصار متقابل لازم است، اما تمام داستان درستی نیست. ویژگی‌هایی را جدا می‌کنیم که معمولاً در هم ادغام می‌شوند.",
+       "Mutual exclusion is necessary, but it is not the whole correctness story. We separate properties often bundled together."),
+      ("bullets","سه ویژگی و سه مثال نقض متفاوت","Three properties, three distinct failure modes",
+       ["ایمنی: دو نخ هرگز هم‌زمان مالک بخش بحرانی نیستند.","پیشرفت: نخ واجد شرایط به‌طور نامحدود عقب انداخته نمی‌شود.","انتظار کراندار: ورود با سبقت نامحدود دیگران روبه‌رو نمی‌شود.","یک قفل ممکن است ایمنی را حفظ کند، اما باعث گرسنگی شود."],
+       ["Safety: two threads never own the critical section together.","Progress: an eligible thread is not postponed forever.","Bounded waiting: entry cannot be overtaken without limit.","A lock can satisfy safety and still starve a participant."],
+       "آزمون انحصار متقابل به‌تنهایی عدالت را تأیید نمی‌کند. پروتکلی که دسترسی را سریالی می‌کند ممکن است بارها به یک شرکت‌کننده اولویت دهد.",
+       "A mutual-exclusion test alone cannot certify fairness. A serializing protocol may repeatedly favour the same participant."),
+      ("table","کدام شاهد از کدام ادعا پشتیبانی می‌کند؟","Which evidence supports which claim?",
+       ["ادعا | شاهد مناسب | چه چیزی را ثابت نمی‌کند","عدم هم‌پوشانی | ناوردا یا پیمایش حالت | عدالت زیر هر زمان‌بند","نبود بن‌بست | استدلال پیشرفت یا گراف | انتظار کراندار","تأخیر کم | آزمایش زمان‌دار تکراری | کران بدترین حالت","دسترسی منصفانه | توزیع انتظار یا اثبات پروتکل | عدالت بیرون از فرض‌ها"],
+       ["Claim | Useful evidence | What it cannot prove","No overlap | invariant / state exploration | fairness under every scheduler","No deadlock | progress argument / graph | bounded waiting","Low latency | repeated timed trials | worst-case upper bound","Fair access | wait distribution / protocol proof | fairness outside assumptions"],
+       "قدرت شاهد را با قدرت ادعا هماهنگ کنید. نمودار تأخیر از مشاهدهٔ کارایی پشتیبانی می‌کند، اما تضمین بدترین مهلت را اثبات نمی‌کند.",
+       "Match evidence strength to claim strength. A latency plot supports a performance observation; it does not prove a worst-case deadline guarantee."),
+      ("bullets","ترتیب حافظه یک فرض صریح است","Memory ordering is an explicit assumption",
+       ["دکر و پترسون به فرض‌های مشاهده‌پذیری و ترتیب وابسته‌اند.","بازچینی کامپایلر و مدل حافظهٔ ضعیف سخت‌افزار اهمیت دارد.","مدل ممکن است سازگاری ترتیبی را فرض کند.","پیاده‌سازی واقعی به عملیات اتمی و fence مناسب نیاز دارد."],
+       ["Dekker and Peterson rely on visibility and ordering assumptions.","Compiler reordering and weak hardware memory models matter.","A source-level model may assume sequential consistency.","Production code needs appropriate atomics and fences."],
+       "الگوریتم کتاب درسی الزاماً پیاده‌سازی آماده برای سخت‌افزار امروز نیست. کد واقعی باید از اتمیک‌های زبان با استدلال روشن دربارهٔ ترتیب حافظه استفاده کند.",
+       "A textbook algorithm is not automatically production-ready on modern hardware. Real code needs language-level atomics and a clear memory-order argument."),
+      ("bullets","انضباط استفاده از سمافور و مانیتور","Semaphore and monitor usage discipline",
+       ["هر acquire موفق را دقیقاً با یک release جفت کنید.","ناوردای محافظت‌شده را کنار بخش بحرانی نگه دارید.","در مانیتور Mesa شرط را در حلقهٔ while دوباره بررسی کنید.","هنگام نگه‌داشتن قفل، کد مسدودشوندهٔ ناشناخته فراخوانی نکنید."],
+       ["Pair every successful acquire with exactly one release.","Keep the protected invariant adjacent to the critical section.","Re-check conditions in a while loop for Mesa monitors.","Avoid unknown blocking calls while holding a lock."],
+       "در مانیتور Mesa اعلان شرط فقط می‌گوید شاید شرط برقرار شده باشد؛ تا زمان بازپس‌گیری مانیتور، نخ دیگری ممکن است وضعیت را تغییر دهد.",
+       "In a Mesa monitor, notification only means the condition may now hold; another thread can change state before the awakened thread reacquires the monitor."),
+      ("section","۱۰ — تبدیل درس‌ها به طراحی سیستم","10 — Applying the lessons to system design",[],[],
+       "بخش پایانی، مقایسه‌ها را به یک فرایند تصمیم‌گیری عملی تبدیل می‌کند؛ نه اینکه یک الگوریتم را در همهٔ شرایط بهترین اعلام کند.",
+       "The final section turns comparisons into a practical decision process rather than declaring one universally best algorithm."),
+      ("bullets","توالی عملی برای انتخاب سازوکار","A practical selection sequence",
+       ["بار کاری و تضمین مورد نیاز را بنویسید.","سیاستی انتخاب کنید که فرض‌هایش با بار کاری سازگار باشد.","ایمنی، پیشرفت و عدالت را جداگانه مشخص کنید.","سربار را زیر رقابت نماینده اندازه بگیرید.","ورودی، ردّ اجرا و مشخصات محیط را بازتولیدپذیر نگه دارید."],
+       ["Write down the workload and required guarantee.","Choose a policy whose assumptions match that workload.","Specify safety, progress and fairness separately.","Measure overhead under representative contention.","Preserve reproducible inputs, traces and environment metadata."],
+       "از نیازمندی شروع کنید، مدل را انتخاب کنید و پیاده‌سازی را در برابر مدل بسنجید. این کار از انتخاب الگوریتم صرفاً به دلیل آشنا بودن نامش جلوگیری می‌کند.",
+       "Start with requirements, choose the model, then verify the implementation against it. This avoids selecting an algorithm merely because its name is familiar."),
+      ("bullets","نتیجه‌هایی که با وجود محدودیت‌ها پابرجا می‌مانند","Conclusions that survive the caveats",
+       ["MLQ زمانی مفید است که طبقه‌ها و سیاست هر طبقه روشن باشند.","EDF و RM با فرض‌های متفاوت به پرسش‌های بلادرنگ پاسخ می‌دهند.","درستی انحصار متقابل با عدالت یکسان نیست.","اندازه‌گیری شرایط آزموده‌شده را توصیف می‌کند؛ اثبات به مدل رسمی مربوط است.","بازتولیدپذیری بخشی از نتیجه است، نه تزئین ضمیمه."],
+       ["MLQ is useful when classes and per-class policies are explicit.","EDF and RM answer real-time questions under different assumptions.","Mutual-exclusion correctness is not the same as fairness.","Measurements describe tested conditions; proofs concern a formal model.","Reproducibility is part of the result, not appendix decoration."],
+       "این نتیجه‌ها عمداً محدودتر از شعارهایی مانند «EDF بهترین است» هستند. هر سازوکار دامنه، فرض‌ها و هزینه‌هایی دارد که باید آشکار شوند.",
+       "These conclusions are deliberately narrower than slogans such as 'EDF is best'. Every mechanism has a domain, assumptions and costs that must be explicit.")
+    ]
+    slides = []
+    for kind, fa_title, en_title, fa_items, en_items, fa_notes, en_notes in content:
+        title = fa_title if fa else en_title
+        notes = fa_notes if fa else en_notes
+        if kind == "section":
+            slides.append(dict(kind="section", title=title, notes=notes))
+        elif kind == "table":
+            rows = fa_items if fa else en_items
+            split = [row.split(" | ") for row in rows]
+            slides.append(dict(kind="table", title=title, headers=split[0], rows=split[1:], notes=notes))
+        else:
+            slides.append(dict(kind="bullets", title=title, bullets=fa_items if fa else en_items, notes=notes))
+    return slides
+
+
+def _insert_supplemental_slides(slides, extras):
+    if not slides or slides[-1].get("kind") != "closing":
+        raise ValueError("Expected a closing slide at the end of the deck")
+    slides[-1:-1] = extras
+    if len(slides) != 40:
+        raise ValueError(f"Expected exactly 40 slides after extension, got {len(slides)}")
+    return slides
+
 def main():
     out = []
-    out.append(build(_en_slides(), os.path.join(DOCS, "SEMINAR_EN.pptx"),
-                     LATIN_FONT))
-    out.append(build(_fa_slides(), os.path.join(DOCS, "SEMINAR_FA.pptx"),
-                     PERSIAN_FONT))
+    out.append(build(_insert_supplemental_slides(_en_slides(), _supplemental_slides("EN")),
+                     os.path.join(DOCS, "SEMINAR_EN.pptx"), LATIN_FONT))
+    out.append(build(_insert_supplemental_slides(_fa_slides(), _supplemental_slides("FA")),
+                     os.path.join(DOCS, "SEMINAR_FA.pptx"), PERSIAN_FONT))
     for p in out:
         print("wrote", p)
     return 0
