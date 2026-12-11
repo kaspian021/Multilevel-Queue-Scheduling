@@ -2,6 +2,12 @@
 
 ![EDF and RM hyperperiod visual](docs/figures/hyperperiod-24.svg)
 
+## حل دست‌نویس تمرین روی برگه
+
+تصویر زیر شامل جدول سه پردازه، اولویت‌های EDF و RM و نمودارهای گانت تا زمان ۱۰ است.
+
+![حل دست‌نویس‌نما با خودکار آبی ـ تمرین ۳](images/Exercise3_EDF_RM.svg)
+
 > برای دنبال‌کردن محاسبات و حل دستی، [راهنمای تصویری docs](docs/README.md) را باز کنید.
 
 **Branch:** `Exercise-3-EDF-RM-Manual-Scheduling`
